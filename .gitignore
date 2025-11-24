@@ -1,0 +1,27 @@
+# Claude Code
+.claude/
+
+# PowerShell
+*.ps1~
+*.swp
+*.bak
+*.tmp
+
+# Logs
+*.log
+
+# Credentials und sensible Daten
+*.credentials
+*.config
+*credentials*
+.env
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor
+.vscode/
+.idea/
+*.code-workspace
