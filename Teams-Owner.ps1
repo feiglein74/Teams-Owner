@@ -1,22 +1,72 @@
-# Voraussetzung: MicrosoftTeams-Modul (Install-Module MicrosoftTeams)
-# Optional: ExchangeOnlineManagement-Modul für erweiterte Group-Informationen
+#Requires -Modules MicrosoftTeams
+
+<#
+.SYNOPSIS
+    Findet alle Microsoft Teams, in denen ein Benutzer Besitzer ist.
+
+.DESCRIPTION
+    Das Skript verbindet sich mit Microsoft Teams und listet alle Teams auf,
+    in denen der angegebene Benutzer als Owner eingetragen ist.
+    Zusätzlich werden Mitglieder-Statistiken und Ablaufdaten angezeigt.
+
+.PARAMETER UserUpn
+    Der User Principal Name (UPN) des Benutzers, dessen Teams gesucht werden.
+    Standard: sascha.feig@acp.de
+
+.PARAMETER ExpirationWarningDays
+    Anzahl der Tage, ab der eine Warnung für bald ablaufende Teams angezeigt wird.
+    Standard: 30
+
+.EXAMPLE
+    .\Teams-Owner.ps1
+    Sucht Teams mit dem Standard-UPN.
+
+.EXAMPLE
+    .\Teams-Owner.ps1 -UserUpn "max.mustermann@firma.de"
+    Sucht Teams für einen anderen Benutzer.
+
+.EXAMPLE
+    .\Teams-Owner.ps1 -UserUpn "max.mustermann@firma.de" -ExpirationWarningDays 14
+    Sucht Teams und warnt bei Ablauf innerhalb von 14 Tagen.
+
+.NOTES
+    Benötigt: MicrosoftTeams-Modul (Install-Module MicrosoftTeams)
+    Optional: ExchangeOnlineManagement-Modul für Ablaufdatum-Abfrage
+#>
 param(
-    [Parameter(Mandatory)]
+    [Parameter()]
+    [ValidateNotNullOrEmpty()]
     [string]$UserUpn = "sascha.feig@acp.de",
 
     [Parameter()]
+    [ValidateRange(1, 365)]
     [int]$ExpirationWarningDays = 30
 )
 
 function Get-TeamsWhereUserIsOwner {
     [CmdletBinding()]
+    [OutputType([PSCustomObject])]
     param(
-        [Parameter(Mandatory)][string]$Upn,
-        [Parameter()][int]$WarningDays = 30
+        [Parameter(Mandatory)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Upn,
+
+        [Parameter()]
+        [int]$WarningDays = 30
     )
 
-    Connect-MicrosoftTeams | Out-Null
+    # Prüfe ob bereits verbunden, sonst verbinden
+    Write-Verbose "Prüfe Microsoft Teams Verbindung..."
+    try {
+        $null = Get-CsOnlineUser -ResultSize 1 -ErrorAction Stop
+        Write-Verbose "Bereits mit Microsoft Teams verbunden."
+    }
+    catch {
+        Write-Verbose "Verbinde mit Microsoft Teams..."
+        Connect-MicrosoftTeams | Out-Null
+    }
 
+    Write-Verbose "Lade alle Teams..."
     # Alle Teams holen und pro Team Owner prüfen
     Get-Team -ErrorAction SilentlyContinue |
         Where-Object { $_.GroupId } |
@@ -24,9 +74,10 @@ function Get-TeamsWhereUserIsOwner {
             $team = $_
             $owners = Get-TeamUser -GroupId $team.GroupId -Role Owner -ErrorAction SilentlyContinue
             if ($owners.User -contains $Upn) {
+                Write-Verbose "Gefunden: $($team.DisplayName)"
 
-                # Alle Team-Mitglieder mit Rollen abrufen
-                $allOwners = Get-TeamUser -GroupId $team.GroupId -Role Owner -ErrorAction SilentlyContinue
+                # Alle Team-Mitglieder mit Rollen abrufen (Owner bereits vorhanden)
+                $allOwners = $owners
                 $allMembers = Get-TeamUser -GroupId $team.GroupId -Role Member -ErrorAction SilentlyContinue
                 $allGuests = Get-TeamUser -GroupId $team.GroupId -Role Guest -ErrorAction SilentlyContinue
 
