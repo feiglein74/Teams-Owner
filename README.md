@@ -22,22 +22,23 @@ Install-Module -Name ExchangeOnlineManagement
 ## Verwendung
 
 ```powershell
-# Mit Standard-UPN
-.\Teams-Owner.ps1
-
-# Mit eigenem UPN
+# Standard-Aufruf (UPN ist Pflicht)
 .\Teams-Owner.ps1 -UserUpn "benutzer@domain.de"
 
 # Mit angepasster Warnschwelle für Ablaufdatum
 .\Teams-Owner.ps1 -UserUpn "benutzer@domain.de" -ExpirationWarningDays 14
+
+# Mit Verbose-Ausgabe für Debugging
+.\Teams-Owner.ps1 -UserUpn "benutzer@domain.de" -Verbose
 ```
 
 ## Parameter
 
-| Parameter | Beschreibung | Standard |
-|-----------|--------------|----------|
-| `-UserUpn` | UPN des Benutzers | `sascha.feig@acp.de` |
-| `-ExpirationWarningDays` | Warnschwelle in Tagen | `30` |
+| Parameter | Pflicht | Beschreibung | Standard |
+|-----------|---------|--------------|----------|
+| `-UserUpn` | Ja | UPN des Benutzers | - |
+| `-ExpirationWarningDays` | Nein | Warnschwelle in Tagen | `30` |
+| `-Verbose` | Nein | Detaillierte Ausgabe | - |
 
 ## Ausgabe
 

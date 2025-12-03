@@ -11,32 +11,32 @@
 
 .PARAMETER UserUpn
     Der User Principal Name (UPN) des Benutzers, dessen Teams gesucht werden.
-    Standard: sascha.feig@acp.de
+    Dieser Parameter ist erforderlich.
 
 .PARAMETER ExpirationWarningDays
     Anzahl der Tage, ab der eine Warnung für bald ablaufende Teams angezeigt wird.
     Standard: 30
 
 .EXAMPLE
-    .\Teams-Owner.ps1
-    Sucht Teams mit dem Standard-UPN.
-
-.EXAMPLE
     .\Teams-Owner.ps1 -UserUpn "max.mustermann@firma.de"
-    Sucht Teams für einen anderen Benutzer.
+    Sucht alle Teams, in denen der angegebene Benutzer Owner ist.
 
 .EXAMPLE
     .\Teams-Owner.ps1 -UserUpn "max.mustermann@firma.de" -ExpirationWarningDays 14
     Sucht Teams und warnt bei Ablauf innerhalb von 14 Tagen.
+
+.EXAMPLE
+    .\Teams-Owner.ps1 -UserUpn "max.mustermann@firma.de" -Verbose
+    Sucht Teams mit detaillierter Ausgabe während der Ausführung.
 
 .NOTES
     Benötigt: MicrosoftTeams-Modul (Install-Module MicrosoftTeams)
     Optional: ExchangeOnlineManagement-Modul für Ablaufdatum-Abfrage
 #>
 param(
-    [Parameter()]
+    [Parameter(Mandatory)]
     [ValidateNotNullOrEmpty()]
-    [string]$UserUpn = "sascha.feig@acp.de",
+    [string]$UserUpn,
 
     [Parameter()]
     [ValidateRange(1, 365)]

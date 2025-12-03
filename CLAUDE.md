@@ -18,17 +18,17 @@ Dies ist ein PowerShell-Skript, das Microsoft Teams abfragt, um alle Teams zu fi
 
 ## Skript ausführen
 
-Das Skript kann mit verschiedenen Parametern ausgeführt werden:
+Das Skript erfordert die Angabe eines UPN:
 
 ```powershell
-# Mit Standard-UPN (sascha.feig@acp.de)
-.\Teams-Owner.ps1
+# Standard-Aufruf mit UPN
+.\Teams-Owner.ps1 -UserUpn "benutzer@domain.de"
 
-# Mit eigenem UPN
-.\Teams-Owner.ps1 -UserUpn "andere.person@acp.de"
+# Mit angepasstem Ablaufdatum-Warnschwellwert (Standard: 30 Tage)
+.\Teams-Owner.ps1 -UserUpn "benutzer@domain.de" -ExpirationWarningDays 14
 
-# Mit eigenem Ablaufdatum-Warnschwellwert (Standard: 30 Tage)
-.\Teams-Owner.ps1 -UserUpn "andere.person@acp.de" -ExpirationWarningDays 14
+# Mit Verbose-Ausgabe für Debugging
+.\Teams-Owner.ps1 -UserUpn "benutzer@domain.de" -Verbose
 ```
 
 Das Skript wird:
@@ -44,26 +44,20 @@ Das Skript wird:
 
 ## Konfiguration
 
-Das Skript bietet folgende konfigurierbare Parameter:
+Das Skript bietet folgende Parameter:
 
-1. **$UserUpn** (Zeile 5): Standard-Benutzer-UPN
-   ```powershell
-   [string]$UserUpn = "sascha.feig@acp.de"
-   ```
-
-2. **$ExpirationWarningDays** (Zeile 8): Warnschwelle für Ablaufdatum in Tagen
-   ```powershell
-   [int]$ExpirationWarningDays = 30
-   ```
-
-Entweder die Standardwerte im Skript ändern oder die Parameter beim Aufruf überschreiben.
+| Parameter | Pflicht | Standard | Beschreibung |
+|-----------|---------|----------|--------------|
+| `-UserUpn` | Ja | - | UPN des Benutzers |
+| `-ExpirationWarningDays` | Nein | 30 | Warnschwelle in Tagen |
+| `-Verbose` | Nein | - | Detaillierte Ausgabe |
 
 ## Architektur
 
 Das Skript ist strukturiert mit:
 
 ### Parameter
-- `$UserUpn`: Mandatory-Parameter mit Standardwert "sascha.feig@acp.de"
+- `$UserUpn`: Pflichtparameter - UPN des zu prüfenden Benutzers
 - `$ExpirationWarningDays`: Optional, Standard 30 Tage - Schwellwert für Ablaufdatum-Warnungen
 
 ### Funktion: Get-TeamsWhereUserIsOwner
@@ -93,6 +87,25 @@ Erweiterte Pipeline-basierte Funktion mit folgendem Ablauf:
 - Ruft `Get-TeamsWhereUserIsOwner` auf
 - Sortiert Ergebnisse nach DisplayName
 - Formatiert Ausgabe als Liste mit `Format-List` für bessere Lesbarkeit der erweiterten Informationen
+
+## Tests
+
+Pester Tests sind in `Teams-Owner.Tests.ps1` vorhanden:
+
+```powershell
+# Tests ausführen
+Invoke-Pester -Path .\Teams-Owner.Tests.ps1
+
+# Mit detaillierter Ausgabe
+Invoke-Pester -Path .\Teams-Owner.Tests.ps1 -Output Detailed
+```
+
+Getestete Bereiche:
+- Parameter-Validierung (Mandatory, ValidateNotNullOrEmpty, ValidateRange)
+- Funktion Get-TeamsWhereUserIsOwner mit gemockten Teams-Cmdlets
+- Ablaufdatum-Warnungen (normal, Warnung, kritisch)
+- Verbindungsprüfung (bereits verbunden vs. neu verbinden)
+- Skript-Metadaten (#Requires, Comment-Based Help)
 
 ## Fehlerbehandlung
 
